@@ -81,7 +81,7 @@ function App() {
 
   const removePost = (postIdx: number) => {
     axios.delete(`${import.meta.env.VITE_BACKEND_HOST}/posts/${postIdx}`)
-      .then((res) => {
+      .then(() => {
         dispatch(deletePost(postIdx));
       })
       .catch((err) => {
