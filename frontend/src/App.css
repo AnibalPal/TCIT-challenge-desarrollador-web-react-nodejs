@@ -29,6 +29,10 @@ th, td {
   gap: 16px;
 }
 
+.row-delete-action {
+  cursor: pointer;
+}
+
 input {
   border-width: 2px;
 }

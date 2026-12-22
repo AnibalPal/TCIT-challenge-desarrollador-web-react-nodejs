@@ -1,5 +1,8 @@
-import { useMemo, useState } from 'react'
 import type { IRow } from './types';
+import { useEffect, useMemo, useState } from 'react'
+
+import axios from 'axios';
+
 import './App.css'
 
 function App() {
@@ -8,6 +11,20 @@ function App() {
   const [name, setName] = useState("");
   const [desc, setDesc] = useState("");
   const [rowData, setRowData] = useState<IRow[]>([]);
+
+  useEffect(() => {
+    fetchRows();
+  }, [])
+
+  const fetchRows = () => {
+    axios.get(`${import.meta.env.VITE_BACKEND_HOST}/posts`)
+      .then((res) => {
+        setRowData(res.data);
+      })
+      .catch((err) => {
+        console.error(err);
+      })
+  }
 
   const filteredRowData = useMemo<IRow[]>(
     () => {
@@ -37,13 +54,37 @@ function App() {
   }
 
   const addPost = () => {
-    const fakeRow: IRow = {
-      "nombre": "fake",
-      "descripcion": "row"
-    }
 
-    const newRowData = [...rowData, fakeRow];
-    setRowData(newRowData)
+    if (!name) return;
+
+    axios.post(`${import.meta.env.VITE_BACKEND_HOST}/posts`, {
+      nombre: name,
+      descripcion: desc
+    })
+      .then((res) => {
+        setName("");
+        setDesc("");
+
+        const newRow = res.data;
+        const newRowData = [...rowData, newRow];
+        setRowData(newRowData);
+      })
+      .catch((err) => {
+        console.error(err);
+      })
+  }
+
+  const deletePost = (postIdx: number) => {
+    axios.delete(`${import.meta.env.VITE_BACKEND_HOST}/posts/${postIdx}`)
+      .then((res) => {
+        const newRowData = rowData.filter((row) => {
+          return row.id !== postIdx;
+        });
+        setRowData(newRowData);
+      })
+      .catch((err) => {
+        console.error(err);
+      })
   }
 
   return (
@@ -75,7 +116,12 @@ function App() {
             return <tr key={`table-${idx}`}>
               <td>{row.nombre}</td>
               <td>{row.descripcion}</td>
-              <td>Borrar</td>
+              <td
+                className='row-delete-action'
+                onClick={() => { deletePost(row.id) }}
+              >
+                Borrar
+              </td>
             </tr>
           })}
         </tbody>

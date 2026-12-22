@@ -1,6 +1,7 @@
 import "dotenv/config";
 
 import express from "express";
+import cors from "cors";
 
 import pg from "pg";
 
@@ -34,18 +35,18 @@ const app = express();
 // Middleware
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
+app.use(cors());
 
-const port = 3000;
+const port = process.env.API_PORT;
 
 app.get("/posts", (req, res) => {
     pool.query('SELECT * FROM posts')
-        .then((res) => {
-            console.log(res.rows);
+        .then((queryRes) => {
+            res.send(queryRes.rows);
         })
         .catch((err) => {
-            console.error(err);
+            res.send("ERROR");
         })
-    res.send("Return all posts");
 });
 
 app.post("/posts", (req, res) => {
@@ -53,12 +54,10 @@ app.post("/posts", (req, res) => {
     pool.query(`
         INSERT INTO posts (nombre, descripcion) VALUES 
         ('${nombre}', '${descripcion}')
+        RETURNING *
     `)
-        .then(() => {
-            res.send({
-                nombre,
-                descripcion
-            });
+        .then((queryRes) => {
+            res.send(queryRes.rows[0]);
         })
         .catch((err) => {
             console.error(err);
