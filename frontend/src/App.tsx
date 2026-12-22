@@ -1,16 +1,22 @@
-import type { IRow } from './types';
 import { useEffect, useMemo, useState } from 'react'
 
 import axios from 'axios';
 
 import './App.css'
 
+import { useAppDispatch, useAppSelector } from './app/hooks';
+import { addPost, deletePost, setPosts } from './features/posts/postsSlice';
+import type { IPost } from './types';
+
+
 function App() {
+
+  const posts = useAppSelector(state => state.posts.postsData);
+  const dispatch = useAppDispatch();
 
   const [filter, setFilter] = useState("");
   const [name, setName] = useState("");
   const [desc, setDesc] = useState("");
-  const [rowData, setRowData] = useState<IRow[]>([]);
 
   useEffect(() => {
     fetchRows();
@@ -19,26 +25,26 @@ function App() {
   const fetchRows = () => {
     axios.get(`${import.meta.env.VITE_BACKEND_HOST}/posts`)
       .then((res) => {
-        setRowData(res.data);
+        dispatch(setPosts(res.data));
       })
       .catch((err) => {
         console.error(err);
       })
   }
 
-  const filteredRowData = useMemo<IRow[]>(
+  const filteredRowData = useMemo<IPost[]>(
     () => {
-      var filteredRows = rowData;
+      var filteredRows = posts;
       var cleanFilter = filter.trim();
 
       if (cleanFilter.length >= 3) {
-        filteredRows = rowData.filter((row) => {
+        filteredRows = posts.filter((row) => {
           return row.nombre.includes(cleanFilter);
         })
       }
       return filteredRows;
     },
-    [rowData, filter]
+    [posts, filter]
   );
 
   const handleFilterChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -53,7 +59,7 @@ function App() {
     setDesc(e.target.value);
   }
 
-  const addPost = () => {
+  const createPost = () => {
 
     if (!name) return;
 
@@ -66,21 +72,17 @@ function App() {
         setDesc("");
 
         const newRow = res.data;
-        const newRowData = [...rowData, newRow];
-        setRowData(newRowData);
+        dispatch(addPost(newRow));
       })
       .catch((err) => {
         console.error(err);
       })
   }
 
-  const deletePost = (postIdx: number) => {
+  const removePost = (postIdx: number) => {
     axios.delete(`${import.meta.env.VITE_BACKEND_HOST}/posts/${postIdx}`)
       .then((res) => {
-        const newRowData = rowData.filter((row) => {
-          return row.id !== postIdx;
-        });
-        setRowData(newRowData);
+        dispatch(deletePost(postIdx));
       })
       .catch((err) => {
         console.error(err);
@@ -112,13 +114,13 @@ function App() {
           </tr>
         </thead>
         <tbody>
-          {filteredRowData.map((row: IRow, idx: number) => {
+          {filteredRowData.map((row: IPost, idx: number) => {
             return <tr key={`table-${idx}`}>
               <td>{row.nombre}</td>
               <td>{row.descripcion}</td>
               <td
                 className='row-delete-action'
-                onClick={() => { deletePost(row.id) }}
+                onClick={() => { removePost(row.id) }}
               >
                 Borrar
               </td>
@@ -129,7 +131,7 @@ function App() {
       <div className='create-post-container'>
         <input value={name} onChange={handleNameChange} placeholder='Nombre' />
         <input value={desc} onChange={handleDescChange} placeholder='Descripción' />
-        <button onClick={addPost}>Crear</button>
+        <button onClick={createPost}>Crear</button>
       </div>
     </div>
   )
