@@ -36,13 +36,12 @@ function App() {
   const filteredRowData = useMemo<IPost[]>(
     () => {
       var filteredRows = posts;
-      var cleanFilter = filter.trim();
+      var cleanFilter = filter.toLowerCase().trim();
 
-      if (cleanFilter.length >= 3) {
-        filteredRows = posts.filter((row) => {
-          return row.nombre.includes(cleanFilter);
-        })
-      }
+      filteredRows = posts.filter((row) => {
+        return row.nombre.toLowerCase().includes(cleanFilter);
+      })
+      
       return filteredRows;
     },
     [posts, filter]
@@ -98,10 +97,9 @@ function App() {
           onChange={handleFilterChange}
           placeholder='Filtro de nombre'
         />
-        <button> Buscar </button>
       </div>
       <table className='content-table'>
-        <thead>
+        <thead className='table-header'>
           <tr>
             <th>
               Nombre
@@ -116,14 +114,17 @@ function App() {
         </thead>
         <tbody>
           {filteredRowData.map((row: IPost, idx: number) => {
-            return <tr key={`table-${idx}`}>
+            return <tr
+              className={idx % 2 == 0 ? 'table-row-even' : 'table-row-odd'}
+              key={`table-${idx}`}
+            >
               <td>{row.nombre}</td>
               <td>{row.descripcion}</td>
               <td
                 className='row-delete-action'
                 onClick={() => { removePost(row.id) }}
               >
-                Borrar
+                Eliminar
               </td>
             </tr>
           })}
