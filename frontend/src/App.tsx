@@ -25,6 +25,7 @@ function App() {
   const fetchRows = () => {
     axios.get(`${import.meta.env.VITE_BACKEND_HOST}/posts`)
       .then((res) => {
+        console.log(res);
         dispatch(setPosts(res.data));
       })
       .catch((err) => {

@@ -8,12 +8,19 @@
   "main": "index.js",
   "scripts": {
     "dev": "npx tsx src/index.ts",
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "db:create:test": "",
+    "db:test:setup": "cross-env NODE_ENV=test tsx scripts/test-db-setup.ts",
+    "test": "npm run db:test:setup && npx jest"
   },
   "devDependencies": {
+    "@swc/core": "^1.16.32",
+    "@swc/jest": "^0.2.39",
     "@types/express": "^5.0.6",
+    "@types/jest": "^30.0.0",
     "@types/node": "^26.6.12",
     "@types/pg": "^8.23.1",
+    "cross-env": "^10.1.0",
+    "jest": "^30.5.2",
     "tsx": "^4.23.16",
     "typescript": "^7.1.2"
   },
