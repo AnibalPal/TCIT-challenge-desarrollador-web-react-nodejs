@@ -8,7 +8,6 @@
   "main": "index.js",
   "scripts": {
     "dev": "npx tsx src/index.ts",
-    "db:create:test": "",
     "db:test:setup": "cross-env NODE_ENV=test tsx scripts/test-db-setup.ts",
     "test": "npm run db:test:setup && npx jest"
   },
